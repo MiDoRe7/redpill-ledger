@@ -4,10 +4,11 @@ import com.midoredpill.ledger.dto.ExpenseCreateRequest;
 import com.midoredpill.ledger.dto.ExpenseResponse;
 import com.midoredpill.ledger.dto.ExpenseUpdateRequest;
 import com.midoredpill.ledger.exception.ExpenseNotFoundException;
-import com.midoredpill.ledger.repository.ExpenseRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -15,16 +16,12 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+@SpringBootTest
+@Transactional
 class ExpenseServiceTest {
 
-    private ExpenseRepository expenseRepository;
+    @Autowired
     private ExpenseService expenseService;
-
-    @BeforeEach
-    void setUp() {
-        expenseRepository = new ExpenseRepository();
-        expenseService = new ExpenseService(expenseRepository);
-    }
 
     @Test
     @DisplayName("결제 내역을 등록하면 ID가 부여되고 단건 조회로 찾을 수 있다")

@@ -6,11 +6,13 @@ import com.midoredpill.ledger.dto.ExpenseResponse;
 import com.midoredpill.ledger.dto.ExpenseUpdateRequest;
 import com.midoredpill.ledger.exception.ExpenseNotFoundException;
 import com.midoredpill.ledger.repository.ExpenseRepository;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class ExpenseService {
     private final ExpenseRepository expenseRepository;
 
@@ -18,6 +20,7 @@ public class ExpenseService {
         this.expenseRepository = expenseRepository;
     }
 
+    @Transactional
     public ExpenseResponse createExpense(ExpenseCreateRequest request){
         if(request.amount() <=0){
             throw new IllegalArgumentException("결제 금액은 0원보다 커야 합니다.");
@@ -45,6 +48,7 @@ public class ExpenseService {
                 .toList();
     }
 
+    @Transactional
     public ExpenseResponse updateExpense(Long id, ExpenseUpdateRequest request){
         if(request.amount() <= 0) throw new IllegalArgumentException("결제 금액은 0원보다 커야 합니다.");
         Expense expense = expenseRepository.findById(id).orElseThrow(() -> new ExpenseNotFoundException(id));
@@ -52,6 +56,7 @@ public class ExpenseService {
         return ExpenseResponse.from(expense);
     }
 
+    @Transactional
     public void deleteExpense(Long id){
         expenseRepository.findById(id).orElseThrow(() -> new ExpenseNotFoundException(id));
         expenseRepository.deleteById(id);

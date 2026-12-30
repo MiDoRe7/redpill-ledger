@@ -1,9 +1,7 @@
 package com.midoredpill.ledger.service;
 
 import com.midoredpill.ledger.domain.Expense;
-import com.midoredpill.ledger.dto.ExpenseCreateRequest;
-import com.midoredpill.ledger.dto.ExpenseResponse;
-import com.midoredpill.ledger.dto.ExpenseUpdateRequest;
+import com.midoredpill.ledger.dto.*;
 import com.midoredpill.ledger.exception.ExpenseNotFoundException;
 import com.midoredpill.ledger.repository.ExpenseRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,5 +58,13 @@ public class ExpenseService {
     public void deleteExpense(Long id){
         expenseRepository.findById(id).orElseThrow(() -> new ExpenseNotFoundException(id));
         expenseRepository.deleteById(id);
+    }
+
+    public List<GameExpenseSummary> getSummaryByGame(){
+        return expenseRepository.findSummaryByGame();
+    }
+
+    public List<CategoryExpenseSummary> getSummaryByCategory(){
+        return expenseRepository.findSummaryByCategory();
     }
 }

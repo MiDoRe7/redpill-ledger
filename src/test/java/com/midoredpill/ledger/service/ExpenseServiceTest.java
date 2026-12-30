@@ -1,8 +1,6 @@
 package com.midoredpill.ledger.service;
 
-import com.midoredpill.ledger.dto.ExpenseCreateRequest;
-import com.midoredpill.ledger.dto.ExpenseResponse;
-import com.midoredpill.ledger.dto.ExpenseUpdateRequest;
+import com.midoredpill.ledger.dto.*;
 import com.midoredpill.ledger.exception.ExpenseNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -154,4 +152,47 @@ class ExpenseServiceTest {
         assertThatThrownBy(() -> expenseService.deleteExpense(999L))
                 .isInstanceOf(ExpenseNotFoundException.class);
     }
+
+    @Test
+    @DisplayName("게임별 총계")
+    void getSummaryByGame(){
+        // given
+        expenseService.createExpense(new ExpenseCreateRequest("원신", "공월 축복", 5900, "월정액", LocalDate.of(2026, 12, 26)));
+        expenseService.createExpense(new ExpenseCreateRequest("원신", "진주 기행", 12000, "패스", LocalDate.of(2026, 12, 26)));
+        expenseService.createExpense(new ExpenseCreateRequest("스타레일", "열차 보급 허가증", 5900, "월정액", LocalDate.of(2026, 12, 26)));
+
+        // when
+        List<GameExpenseSummary> result = expenseService.getSummaryByGame();
+
+        // then
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).gameName()).isEqualTo("원신");
+        assertThat(result.get(0).totalAmount()).isEqualTo(17900L);
+        assertThat(result.get(0).count()).isEqualTo(2L);
+        assertThat(result.get(1).gameName()).isEqualTo("스타레일");
+        assertThat(result.get(1).totalAmount()).isEqualTo(5900L);
+        assertThat(result.get(1).count()).isEqualTo(1L);
+    }
+
+    @Test
+    @DisplayName("유형별 총계")
+    void getSummaryByCategory(){
+        // given
+        expenseService.createExpense(new ExpenseCreateRequest("원신", "공월 축복", 5900, "월정액", LocalDate.of(2026, 12, 26)));
+        expenseService.createExpense(new ExpenseCreateRequest("원신", "진주 기행", 12000, "패스", LocalDate.of(2026, 12, 26)));
+        expenseService.createExpense(new ExpenseCreateRequest("스타레일", "열차 보급 허가증", 5900, "월정액", LocalDate.of(2026, 12, 26)));
+
+        // when
+        List<CategoryExpenseSummary> result = expenseService.getSummaryByCategory();
+
+        // then
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).category()).isEqualTo("패스");
+        assertThat(result.get(0).totalAmount()).isEqualTo(12000L);
+        assertThat(result.get(0).count()).isEqualTo(1L);
+        assertThat(result.get(1).category()).isEqualTo("월정액");
+        assertThat(result.get(1).totalAmount()).isEqualTo(11800L);
+        assertThat(result.get(1).count()).isEqualTo(2L);
+    }
 }
+

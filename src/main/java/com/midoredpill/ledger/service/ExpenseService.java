@@ -7,6 +7,7 @@ import com.midoredpill.ledger.repository.ExpenseRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -61,10 +62,44 @@ public class ExpenseService {
     }
 
     public List<GameExpenseSummary> getSummaryByGame(){
-        return expenseRepository.findSummaryByGame();
+        return getSummaryByGame(null, null);
     }
 
     public List<CategoryExpenseSummary> getSummaryByCategory(){
-        return expenseRepository.findSummaryByCategory();
+        return getSummaryByCategory(null, null);
+    }
+
+    private void validateDateRange(LocalDate startDate, LocalDate endDate){
+        if(startDate == null || endDate == null) throw new IllegalArgumentException("시작일과 종료일을 모두 입력해야 합니다.");
+        if(startDate.isAfter(endDate)) throw new IllegalArgumentException("시작일은 종료일보다 늦을 수 없습니다.");
+    }
+
+    public List<ExpenseResponse> getExpensesByPeriod(LocalDate startDate, LocalDate endDate){
+        validateDateRange(startDate, endDate);
+
+        List<Expense> expenses = expenseRepository.findByPaidDateBetweenOrderByPaidDateDesc(startDate, endDate);
+        return expenses.stream()
+                .map(ExpenseResponse::from)
+                .toList();
+    }
+
+    public List<GameExpenseSummary> getSummaryByGame(LocalDate startDate, LocalDate endDate){
+        if(startDate == null && endDate == null){
+            return expenseRepository.findSummaryByGame();
+        }
+        else{
+            validateDateRange(startDate, endDate);
+            return expenseRepository.findSummaryByGameBetween(startDate, endDate);
+        }
+    }
+
+    public List<CategoryExpenseSummary> getSummaryByCategory(LocalDate startDate, LocalDate endDate){
+        if(startDate == null && endDate == null){
+            return expenseRepository.findSummaryByCategory();
+        }
+        else{
+            validateDateRange(startDate, endDate);
+            return expenseRepository.findSummaryByCategoryBetween(startDate, endDate);
+        }
     }
 }

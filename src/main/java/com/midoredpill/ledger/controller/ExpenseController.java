@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.*;
 
 @RestController
@@ -44,13 +45,27 @@ public class ExpenseController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/period")
+    public List<ExpenseResponse> getExpensesByPeriod(
+            @RequestParam LocalDate startDate,
+            @RequestParam LocalDate endDate
+    ){
+        return expenseService.getExpensesByPeriod(startDate, endDate);
+    }
+
     @GetMapping("/summary/games")
-    public ResponseEntity<List<GameExpenseSummary>> getSummaryByGame() {
-        return ResponseEntity.ok(expenseService.getSummaryByGame());
+    public ResponseEntity<List<GameExpenseSummary>> getSummaryByGame(
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate
+    ){
+        return ResponseEntity.ok(expenseService.getSummaryByGame(startDate, endDate));
     }
 
     @GetMapping("/summary/categories")
-    public ResponseEntity<List<CategoryExpenseSummary>> getSummaryByCategory() {
-        return ResponseEntity.ok(expenseService.getSummaryByCategory());
+    public ResponseEntity<List<CategoryExpenseSummary>> getSummaryByCategory(
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate
+    ) {
+        return ResponseEntity.ok(expenseService.getSummaryByCategory(startDate, endDate));
     }
 }

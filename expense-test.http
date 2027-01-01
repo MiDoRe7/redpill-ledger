@@ -66,3 +66,12 @@ GET http://localhost:8080/api/expenses/summary/games
 
 ### 11. 카테고리별 지출 통계 조회
 GET http://localhost:8080/api/expenses/summary/categories
+
+### 기간별 지출 내역 조회
+GET http://localhost:8080/api/expenses/period?startDate=2026-12-01&endDate=2026-12-31
+
+### 기간별 게임 통계 조회
+GET http://localhost:8080/api/expenses/summary/games?startDate=2026-12-01&endDate=2026-12-31
+
+### 기간별 카테고리 통계 조회
+GET http://localhost:8080/api/expenses/summary/categories?startDate=2026-12-01&endDate=2026-12-31

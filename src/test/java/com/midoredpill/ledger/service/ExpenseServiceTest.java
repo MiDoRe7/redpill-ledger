@@ -194,5 +194,77 @@ class ExpenseServiceTest {
         assertThat(result.get(1).totalAmount()).isEqualTo(11800L);
         assertThat(result.get(1).count()).isEqualTo(2L);
     }
+
+    @Test
+    @DisplayName("기간별 지출 조회는 해당 기간 내역만 최신순으로 반환한다")
+    void getExpensesByPeriod() {
+        // given
+        expenseService.createExpense(new ExpenseCreateRequest("원신", "공월 축복", 5900, "월정액", LocalDate.of(2026, 11, 20)));
+        expenseService.createExpense(new ExpenseCreateRequest("원신", "진주 기행", 12000, "패스", LocalDate.of(2026, 12, 10)));
+        expenseService.createExpense(new ExpenseCreateRequest("스타레일", "열차 보급 허가증", 5900, "월정액", LocalDate.of(2026, 12, 25)));
+
+        // when
+        List<ExpenseResponse> result = expenseService.getExpensesByPeriod(
+                LocalDate.of(2026, 12, 1),
+                LocalDate.of(2026, 12, 31)
+        );
+
+        // then
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).paidDate()).isEqualTo(LocalDate.of(2026, 12, 25));
+        assertThat(result.get(1).paidDate()).isEqualTo(LocalDate.of(2026, 12, 10));
+    }
+
+    @Test
+    @DisplayName("기간별 게임·카테고리 통계는 지정한 기간의 내역만 집계한다")
+    void getSummaryByPeriod() {
+        // given
+        expenseService.createExpense(new ExpenseCreateRequest("원신", "11월 공월", 5900, "월정액", LocalDate.of(2026, 11, 15)));
+        expenseService.createExpense(new ExpenseCreateRequest("원신", "진주 기행", 12000, "패스", LocalDate.of(2026, 12, 10)));
+        expenseService.createExpense(new ExpenseCreateRequest("스타레일", "열차 보급 허가증", 5900, "월정액", LocalDate.of(2026, 12, 20)));
+        expenseService.createExpense(new ExpenseCreateRequest("원신", "12월 공월", 5900, "월정액", LocalDate.of(2026, 12, 25)));
+
+        LocalDate startDate = LocalDate.of(2026, 12, 1);
+        LocalDate endDate = LocalDate.of(2026, 12, 31);
+
+        // when
+        List<GameExpenseSummary> gameSummary = expenseService.getSummaryByGame(startDate, endDate);
+        List<CategoryExpenseSummary> categorySummary = expenseService.getSummaryByCategory(startDate, endDate);
+
+        // then
+        assertThat(gameSummary).hasSize(2);
+        assertThat(gameSummary.get(0).gameName()).isEqualTo("원신");
+        assertThat(gameSummary.get(0).totalAmount()).isEqualTo(17900L);
+        assertThat(gameSummary.get(0).count()).isEqualTo(2L);
+        assertThat(gameSummary.get(1).gameName()).isEqualTo("스타레일");
+        assertThat(gameSummary.get(1).totalAmount()).isEqualTo(5900L);
+        assertThat(gameSummary.get(1).count()).isEqualTo(1L);
+
+        assertThat(categorySummary).hasSize(2);
+        assertThat(categorySummary.get(0).category()).isEqualTo("패스");
+        assertThat(categorySummary.get(0).totalAmount()).isEqualTo(12000L);
+        assertThat(categorySummary.get(0).count()).isEqualTo(1L);
+        assertThat(categorySummary.get(1).category()).isEqualTo("월정액");
+        assertThat(categorySummary.get(1).totalAmount()).isEqualTo(11800L);
+        assertThat(categorySummary.get(1).count()).isEqualTo(2L);
+    }
+
+    @Test
+    @DisplayName("잘못된 날짜 범위로 조회하면 예외가 발생한다")
+    void invalidDateRangeThrowsException() {
+        LocalDate start = LocalDate.of(2026, 12, 31);
+        LocalDate end = LocalDate.of(2026, 12, 1);
+
+        assertThatThrownBy(() -> expenseService.getExpensesByPeriod(start, end))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> expenseService.getExpensesByPeriod(end, null))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> expenseService.getSummaryByGame(start, end))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> expenseService.getSummaryByGame(end, null))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> expenseService.getSummaryByCategory(null, start))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }
 

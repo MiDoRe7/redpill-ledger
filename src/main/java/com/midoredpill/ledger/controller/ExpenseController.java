@@ -2,6 +2,7 @@ package com.midoredpill.ledger.controller;
 
 import com.midoredpill.ledger.dto.*;
 import com.midoredpill.ledger.service.ExpenseService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,7 @@ public class ExpenseController {
     }
 
     @PostMapping
-    public ResponseEntity<ExpenseResponse> createExpense(@RequestBody ExpenseCreateRequest request) {
+    public ResponseEntity<ExpenseResponse> createExpense(@Valid @RequestBody ExpenseCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(expenseService.createExpense(request));
     }
@@ -35,7 +36,7 @@ public class ExpenseController {
     }
 
     @PatchMapping("/{id}")
-    public ExpenseResponse updateExpense(@PathVariable Long id, @RequestBody ExpenseUpdateRequest request) {
+    public ExpenseResponse updateExpense(@PathVariable Long id, @Valid @RequestBody ExpenseUpdateRequest request) {
         return expenseService.updateExpense(id, request);
     }
 

@@ -3,6 +3,8 @@ package com.midoredpill.ledger.repository;
 import com.midoredpill.ledger.domain.Expense;
 import com.midoredpill.ledger.dto.CategoryExpenseSummary;
 import com.midoredpill.ledger.dto.GameExpenseSummary;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -68,4 +70,6 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
     );
+
+    Page<Expense> findByGameName(String gameName, Pageable pageable);
 }

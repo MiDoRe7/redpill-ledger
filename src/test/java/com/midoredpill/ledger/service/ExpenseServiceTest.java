@@ -14,6 +14,10 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.midoredpill.ledger.dto.PageResponse;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+
 @SpringBootTest
 @Transactional
 class ExpenseServiceTest {
@@ -265,6 +269,58 @@ class ExpenseServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> expenseService.getSummaryByCategory(null, start))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("전체 지출을 페이징 및 최신순 정렬로 조회한다")
+    void getExpensesWithPaging() {
+        // given
+        expenseService.createExpense(new ExpenseCreateRequest("원신", "공월 축복", 5900, "월정액", LocalDate.of(2026, 12, 1)));
+        expenseService.createExpense(new ExpenseCreateRequest("원신", "진주 기행", 12000, "패스", LocalDate.of(2026, 12, 10)));
+        expenseService.createExpense(new ExpenseCreateRequest("스타레일", "열차 보급 허가증", 5900, "월정액", LocalDate.of(2026, 12, 20)));
+
+        PageRequest firstPageRequest = PageRequest.of(0, 2, Sort.by(Sort.Direction.DESC, "paidDate"));
+        PageRequest secondPageRequest = PageRequest.of(1, 2, Sort.by(Sort.Direction.DESC, "paidDate"));
+
+        // when
+        PageResponse<ExpenseResponse> firstPage = expenseService.getExpenses(null, firstPageRequest);
+        PageResponse<ExpenseResponse> secondPage = expenseService.getExpenses(null, secondPageRequest);
+
+        // then
+        assertThat(firstPage.content()).hasSize(2);
+        assertThat(firstPage.page()).isEqualTo(0);
+        assertThat(firstPage.size()).isEqualTo(2);
+        assertThat(firstPage.totalElements()).isEqualTo(3L);
+        assertThat(firstPage.totalPages()).isEqualTo(2);
+        assertThat(firstPage.hasNext()).isTrue();
+        assertThat(firstPage.content().get(0).paidDate()).isEqualTo(LocalDate.of(2026, 12, 20));
+        assertThat(firstPage.content().get(1).paidDate()).isEqualTo(LocalDate.of(2026, 12, 10));
+
+        assertThat(secondPage.content()).hasSize(1);
+        assertThat(secondPage.page()).isEqualTo(1);
+        assertThat(secondPage.hasNext()).isFalse();
+        assertThat(secondPage.content().get(0).paidDate()).isEqualTo(LocalDate.of(2026, 12, 1));
+    }
+
+    @Test
+    @DisplayName("게임명 필터와 페이징을 함께 적용해 조회한다")
+    void getExpensesWithGameFilterAndPaging() {
+        // given
+        expenseService.createExpense(new ExpenseCreateRequest("원신", "공월 축복", 5900, "월정액", LocalDate.of(2026, 12, 1)));
+        expenseService.createExpense(new ExpenseCreateRequest("원신", "진주 기행", 12000, "패스", LocalDate.of(2026, 12, 15)));
+        expenseService.createExpense(new ExpenseCreateRequest("스타레일", "열차 보급 허가증", 5900, "월정액", LocalDate.of(2026, 12, 20)));
+
+        PageRequest pageRequest = PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, "paidDate"));
+
+        // when
+        PageResponse<ExpenseResponse> result = expenseService.getExpenses("원신", pageRequest);
+
+        // then
+        assertThat(result.content()).hasSize(1);
+        assertThat(result.totalElements()).isEqualTo(2L);
+        assertThat(result.totalPages()).isEqualTo(2);
+        assertThat(result.hasNext()).isTrue();
+        assertThat(result.content().get(0).paidDate()).isEqualTo(LocalDate.of(2026, 12, 15));
     }
 }
 

@@ -4,6 +4,8 @@ import com.midoredpill.ledger.domain.Expense;
 import com.midoredpill.ledger.dto.*;
 import com.midoredpill.ledger.exception.ExpenseNotFoundException;
 import com.midoredpill.ledger.repository.ExpenseRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -101,5 +103,16 @@ public class ExpenseService {
             validateDateRange(startDate, endDate);
             return expenseRepository.findSummaryByCategoryBetween(startDate, endDate);
         }
+    }
+
+    public PageResponse<ExpenseResponse> getExpenses(String gameName, Pageable pageable){
+        Page<Expense> page;
+        if(gameName == null || gameName.isBlank()){
+            page = expenseRepository.findAll(pageable);
+        }else{
+            page = expenseRepository.findByGameName(gameName, pageable);
+        }
+
+        return PageResponse.from(page.map(ExpenseResponse::from));
     }
 }

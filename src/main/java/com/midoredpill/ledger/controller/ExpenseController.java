@@ -3,6 +3,9 @@ package com.midoredpill.ledger.controller;
 import com.midoredpill.ledger.dto.*;
 import com.midoredpill.ledger.service.ExpenseService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,8 +34,8 @@ public class ExpenseController {
     }
 
     @GetMapping
-    public List<ExpenseResponse> getExpenses(@RequestParam(required = false) String game) {
-        return expenseService.getExpenses(game);
+    public PageResponse<ExpenseResponse> getExpenses(@RequestParam(required = false) String game, @PageableDefault(size = 10, sort = "paidDate", direction = Sort.Direction.DESC) Pageable pageable) {
+        return expenseService.getExpenses(game, pageable);
     }
 
     @PatchMapping("/{id}")

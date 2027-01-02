@@ -16,6 +16,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
+import com.midoredpill.ledger.dto.PageResponse;
+import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 @WebMvcTest(ExpenseController.class)
 class ExpenseControllerTest {
 
@@ -131,5 +145,55 @@ class ExpenseControllerTest {
                 .andExpect(jsonPath("$.message", containsString("gameName")))
                 .andExpect(jsonPath("$.message", containsString("itemName")))
                 .andExpect(jsonPath("$.message", containsString("category")));
+    }
+
+    @Test
+    @DisplayName("목록 조회 시 페이징 파라미터를 생략하면 기본값(size=10, paidDate DESC)이 적용된다")
+    void getExpensesDefaultPageable() throws Exception {
+        when(expenseService.getExpenses(isNull(), any(Pageable.class)))
+                .thenReturn(new PageResponse<>(List.of(), 0, 10, 0, 0, false));
+
+        mockMvc.perform(get("/api/expenses"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(10))
+                .andExpect(jsonPath("$.hasNext").value(false));
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(expenseService).getExpenses(isNull(), captor.capture());
+
+        Pageable captured = captor.getValue();
+        assertThat(captured.getPageNumber()).isEqualTo(0);
+        assertThat(captured.getPageSize()).isEqualTo(10);
+        assertThat(captured.getSort().getOrderFor("paidDate")).isNotNull();
+        assertThat(captured.getSort().getOrderFor("paidDate").getDirection()).isEqualTo(Sort.Direction.DESC);
+    }
+
+    @Test
+    @DisplayName("목록 조회 시 game, page, size, sort 파라미터가 정상 바인딩된다")
+    void getExpensesCustomPageable() throws Exception {
+        when(expenseService.getExpenses(eq("원신"), any(Pageable.class)))
+                .thenReturn(new PageResponse<>(List.of(), 1, 5, 6, 2, false));
+
+        mockMvc.perform(get("/api/expenses")
+                        .param("game", "원신")
+                        .param("page", "1")
+                        .param("size", "5")
+                        .param("sort", "amount,asc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(5))
+                .andExpect(jsonPath("$.totalElements").value(6))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.hasNext").value(false));
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(expenseService).getExpenses(eq("원신"), captor.capture());
+
+        Pageable captured = captor.getValue();
+        assertThat(captured.getPageNumber()).isEqualTo(1);
+        assertThat(captured.getPageSize()).isEqualTo(5);
+        assertThat(captured.getSort().getOrderFor("amount")).isNotNull();
+        assertThat(captured.getSort().getOrderFor("amount").getDirection()).isEqualTo(Sort.Direction.ASC);
     }
 }
